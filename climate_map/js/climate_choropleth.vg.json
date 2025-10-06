@@ -1,0 +1,63 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "title": "Global Warming by Country, (2010 to 2019 vs 1951 to 1980)",
+  "width": 800,
+  "height": 420,
+  "data": {
+    "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/3_choropleth_map/js/ne_110m_admin_0_countries.topojson",
+    "format": { "type": "topojson", "feature": "ne_110m_admin_0_countries" }
+  },
+  "projection": { "type": "equalEarth" },
+  "layer": [
+    {
+      "transform": [
+        { "calculate": "'No data matched for ' + datum.properties.NAME", "as": "note" }
+      ],
+      "mark": { "type": "geoshape", "fill": "#eeeeee", "stroke": "white" },
+      "encoding": { "tooltip": { "field": "note" } }
+    },
+    {
+      "data": {
+        "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/7_others/oceans.topojson",
+        "format": { "type": "topojson", "feature": "oceans" }
+      },
+      "mark": { "type": "geoshape", "fill": "#bfe3ff" }
+    },
+    {
+      "data": {
+        "url": "https://raw.githubusercontent.com/FIT3179/Vega-Lite/main/2_symbol_map/js/WorldMapWithGraticules.topojson",
+        "format": { "type": "topojson", "feature": "ne_110m_graticules_30" }
+      },
+      "mark": { "type": "geoshape", "fill": null, "stroke": "#c9d2dc" }
+    },
+    {
+      "transform": [
+        {
+          "lookup": "properties.NAME",
+          "from": {
+            "data": { "url": "https://raw.githubusercontent.com/salini-l/fit3179-week9-map/refs/heads/main/data/temp_change_decade_2010s.csv" },
+            "key": "Area",
+            "fields": ["Anomaly_2010s_C"]
+          }
+        }
+      ],
+      "mark": { "type": "geoshape", "stroke": "white" },
+      "encoding": {
+        "color": {
+          "field": "Anomaly_2010s_C",
+          "type": "quantitative",
+          "title": "Temperature Change (°C)",
+          "scale": {
+            "type": "threshold",
+            "domain": [0.5, 1.0, 1.5, 2.0, 2.5],
+            "range": ["#fee5d9", "#fcbba1", "#fc9272", "#fb6a4a", "#ef3b2c", "#cb181d"]
+          }
+        },
+        "tooltip": [
+          { "field": "properties.NAME", "title": "Country" },
+          { "field": "Anomaly_2010s_C", "title": "Anomaly (°C)", "format": ".2f" }
+        ]
+      }
+    }
+  ]
+}
